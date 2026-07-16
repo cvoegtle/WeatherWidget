@@ -17,6 +17,7 @@ class FreiburgDiagramActivity : DiagramActivity() {
     addDiagram(DiagramEnum.freiburg_30days)
     addDiagram(DiagramEnum.freiburg_lastyear)
     addDiagram(DiagramEnum.freiburg_year)
+    addDiagram(DiagramEnum.freiburg_daily_max)
   }
 
   override fun getMenu(): List<Pair<Int, () -> Unit>> {
@@ -27,7 +28,8 @@ class FreiburgDiagramActivity : DiagramActivity() {
       Pair(R.string.action_barometer) { updatePage(3) },
       Pair(R.string.action_30_days) { updatePage(4) },
       Pair(R.string.action_last_year) { updatePage(5) },
-      Pair(R.string.action_year) { updatePage(6) }
+      Pair(R.string.action_year) { updatePage(6) },
+      Pair(R.string.action_daily_max) { updatePage(7) }
     )
   }
 

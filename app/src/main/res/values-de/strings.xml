@@ -138,4 +138,5 @@
   <string name="widget_content_summary">Festlegen welche und wieviele Messwerte angezeigt werden</string>
   <string name="app_theme">Farbschema</string>
   <string name="app_theme_summary">Farbschema der Wetterwolke festlegen</string>
+  <string name="action_daily_max">Tageshöchsttemperaturen</string>
 </resources>

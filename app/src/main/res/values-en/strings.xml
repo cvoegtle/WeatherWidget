@@ -139,6 +139,7 @@
   <string name="widget_content_summary">Define the values shown and how many at a time</string>
   <string name="app_theme">Color theme</string>
   <string name="app_theme_summary">Color theme of Wetter Wolke</string>
+  <string name="action_daily_max">Daily maximum temperature</string>
 
 
 </resources>

@@ -21,6 +21,7 @@ enum class DiagramEnum(val url: String) {
     freiburg_barometer("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=669585192&format=image"),
     freiburg_30days("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=1650739963&format=image"),
     freiburg_year("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=1963429675&format=image"),
+    freiburg_daily_max("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=443191652&format=image"),
     freiburg_lastyear("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=1557105940&format=image"),
 
     bonn_2days("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=529970705&format=image"),
