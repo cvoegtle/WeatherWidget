@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-        android:versionCode="3793"
-        android:versionName="4">
+        android:versionCode="3810"
+        android:versionName="5">
 
   <uses-feature android:name="android.hardware.type.watch" />
 

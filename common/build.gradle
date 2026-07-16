@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace 'org.voegtle.weatherwidget.common'
-    compileSdk rootProject.ext.compileSdkVersion
+    compileSdkVersion rootProject.ext.compileSdkVersion
 
     defaultConfig {
         minSdk rootProject.minSdkVersion
