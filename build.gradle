@@ -9,7 +9,7 @@ buildscript {
         targetSdkVersion = 37
 
         // App dependencies
-        gradleVersion = '8.13.2'
+        gradleVersion = '9.0.0'
         kotlinVersion = '2.4.10'
         preferencesVersion = '1.2.1'
     }
@@ -26,7 +26,6 @@ buildscript {
 }
 
 plugins {
-    id 'org.jetbrains.kotlin.android' version "$kotlinVersion" apply false
     id 'org.jetbrains.kotlin.plugin.compose' version "$kotlinVersion" apply false
 }
 
