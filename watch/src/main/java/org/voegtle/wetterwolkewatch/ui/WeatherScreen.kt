@@ -166,9 +166,18 @@ fun WeatherMainScreen(locationDataSet: LocationDataSet, page: Int) {
                     text = textTemperatureHumidityCombined(formatter, weatherData),
                     style = MaterialTheme.typography.bodyLarge
                 )
-                weatherData.rainToday?.let {
+                val solarText = textSolar(formatter, weatherData)
+
+                if (weatherData.rainToday != null) {
+                    weatherData.rainToday?.let {
+                        Text(
+                            text = textRain(formatter, weatherData.rainToday, weatherData),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                } else if (solarText != null) {
                     Text(
-                        text = textRain(formatter, weatherData.rainToday, weatherData),
+                        text = solarText,
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -265,6 +274,20 @@ private fun textRain(
     weatherData: WeatherData
 ): String =
     stringResource(R.string.rain_label) + formatter.formatRain(rainToday) + if (weatherData.rain != null) " / ${formatter.formatRain(weatherData.rain)}" else ""
+
+@Composable
+private fun textSolar(formatter: DataFormatter, weatherData: WeatherData): String? {
+    val radiation = weatherData.solarradiation?.takeIf { it > 0f }
+    val power = weatherData.powerProduction?.takeIf { it > 0f }
+        ?: weatherData.watt?.takeIf { it > 0f }
+
+    return when {
+        radiation != null && power != null -> "${formatter.formatSolarradiation(radiation)} / ${formatter.formatWatt(power)}"
+        power != null -> formatter.formatWatt(power)
+        radiation != null -> formatter.formatSolarradiation(radiation)
+        else -> null
+    }
+}
 
 @Composable
 private fun textTemperatureHumidityCombined(formatter: DataFormatter, weatherData: WeatherData): String =
