@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-        android:versionCode="3888"
+        android:versionCode="3926"
           android:versionName="6">
 
   <uses-permission android:name="android.permission.INTERNET"/>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-        android:versionCode="3888"
+        android:versionCode="3926"
         android:versionName="6">
 
   <uses-feature android:name="android.hardware.type.watch" />
@@ -26,7 +26,7 @@
 
       <meta-data
               android:name="android.support.wearable.complications.SUPPORTED_TYPES"
-              android:value="SHORT_TEXT" />
+              android:value="RANGED_VALUE,SHORT_TEXT" />
       <meta-data
               android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
               android:value="1800" />
