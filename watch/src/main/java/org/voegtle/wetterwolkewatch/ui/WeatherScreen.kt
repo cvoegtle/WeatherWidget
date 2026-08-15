@@ -163,7 +163,7 @@ fun WeatherMainScreen(locationDataSet: LocationDataSet, page: Int) {
                         style = MaterialTheme.typography.displayLarge,
                     )
                 }
-                val isLargeScreen = LocalConfiguration.current.screenWidthDp >= 220
+                val isLargeScreen = distinguishScreenSizes()
                 if (isLargeScreen && weatherData.insideTemperature != null) {
                     Text(
                         text = formatter.formatTemperatureForActivity(weatherData),
@@ -181,18 +181,33 @@ fun WeatherMainScreen(locationDataSet: LocationDataSet, page: Int) {
                 }
                 val solarText = textSolar(formatter, weatherData)
 
-                if (weatherData.rainToday != null) {
+                if (isLargeScreen && weatherData.insideTemperature == null) {
                     weatherData.rainToday?.let {
                         Text(
-                            text = textRain(formatter, weatherData.rainToday, weatherData),
+                            text = textRain(formatter, it, weatherData),
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }
-                } else if (solarText != null) {
-                    Text(
-                        text = solarText,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    solarText?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                } else {
+                    if (weatherData.rainToday != null) {
+                        weatherData.rainToday?.let {
+                            Text(
+                                text = textRain(formatter, it, weatherData),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    } else if (solarText != null) {
+                        Text(
+                            text = solarText,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
                 }
                 weatherData.barometer?.let {
                     Text(
@@ -203,6 +218,14 @@ fun WeatherMainScreen(locationDataSet: LocationDataSet, page: Int) {
             }
         }
     }
+}
+
+private const val MINIMUM_DP_OF_LARGE_SCREEN = 220
+
+@Composable
+private fun distinguishScreenSizes(): Boolean {
+    val isLargeScreen = LocalConfiguration.current.screenWidthDp >= MINIMUM_DP_OF_LARGE_SCREEN
+    return isLargeScreen
 }
 
 @Composable
