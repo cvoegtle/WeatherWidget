@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -162,10 +163,22 @@ fun WeatherMainScreen(locationDataSet: LocationDataSet, page: Int) {
                         style = MaterialTheme.typography.displayLarge,
                     )
                 }
-                Text(
-                    text = textTemperatureHumidityCombined(formatter, weatherData),
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                val isLargeScreen = LocalConfiguration.current.screenWidthDp >= 220
+                if (isLargeScreen && weatherData.insideTemperature != null) {
+                    Text(
+                        text = formatter.formatTemperatureForActivity(weatherData),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = formatter.formatHumidityForActivity(weatherData),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                } else {
+                    Text(
+                        text = textTemperatureHumidityCombined(formatter, weatherData),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
                 val solarText = textSolar(formatter, weatherData)
 
                 if (weatherData.rainToday != null) {
