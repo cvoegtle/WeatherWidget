@@ -9,7 +9,7 @@ buildscript {
         targetSdkVersion = 37
 
         // App dependencies
-        gradleVersion = '9.0.0'
+        gradleVersion = '9.1.1'
         kotlinVersion = '2.4.10'
         preferencesVersion = '1.2.1'
     }

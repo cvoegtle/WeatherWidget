@@ -9,9 +9,9 @@ import androidx.wear.compose.material3.dynamicColorScheme
 fun WeatherWidgetTheme(
     content: @Composable () -> Unit
 ) {
-    val colorScheme = dynamicColorScheme(LocalContext.current)
+    val colorScheme = dynamicColorScheme(LocalContext.current) ?: MaterialTheme.colorScheme
     MaterialTheme(
-        colorScheme = colorScheme!!,
+        colorScheme = colorScheme,
         content = content
     )
 }
