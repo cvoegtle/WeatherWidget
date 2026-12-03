@@ -120,6 +120,9 @@
   <string name="city_shenzhen_full" translatable="false">Shenzhen</string>
   <string name="city_shenzhen" translatable="false">SZ</string>
   <string name="station_shenzhen">Wetterstation in Shenzhen</string>
+  <string name="city_grossenbrode_full" translatable="false">Großenbrode</string>
+  <string name="city_grossenbrode" translatable="false">GB</string>
+  <string name="station_grossenbrode">Wetterstation in Großenbrode</string>
   <string name="action_summer_days2025">Sommertage 2025</string>
   <string name="message_location_permission_required">Sortierung wird zurückgesetzt auf standard (fest)</string>
   <string name="action_show_location">Vermutete Position</string>

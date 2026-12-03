@@ -75,6 +75,16 @@ object LocationFactory {
                                   isVisibleInWidgetByDefault = false,
                                   prefFavorite = "favorite_herzo"))
 
+    locations.add(WeatherLocation(LocationIdentifier.Grossenbrode,
+                                  name = res.getString(R.string.city_grossenbrode_full),
+                                  shortName = res.getString(R.string.city_grossenbrode),
+                                  identifier = "ostsee",
+                                  forecastUrl = "https://wetterstationen.meteomedia.de/?station=090580&wahl=vorhersage".toUri(),
+                                  prefShowInApp = "app_show_grossenbrode",
+                                  prefShowInWidget = "widget_show_grossenbrode",
+                                  isVisibleInWidgetByDefault = false,
+                                  prefFavorite = "favorite_grossenbrode"))
+
     locations.add(WeatherLocation(LocationIdentifier.Shenzhen,
                                   name = res.getString(R.string.city_shenzhen_full),
                                   shortName = res.getString(R.string.city_shenzhen),

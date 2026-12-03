@@ -32,6 +32,7 @@ import org.voegtle.weatherwidget.cache.WeatherDataCache
 import org.voegtle.weatherwidget.diagram.BaliDiagramActivity
 import org.voegtle.weatherwidget.diagram.BonnDiagramActivity
 import org.voegtle.weatherwidget.diagram.FreiburgDiagramActivity
+import org.voegtle.weatherwidget.diagram.GrossenbrodeDiagramActivity
 import org.voegtle.weatherwidget.diagram.HerzoDiagramActivity
 import org.voegtle.weatherwidget.diagram.LeoDiagramActivity
 import org.voegtle.weatherwidget.diagram.MagdeburgDiagramActivity
@@ -311,6 +312,7 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
             LocationIdentifier.Magdeburg -> Intent(this@WeatherActivity, MagdeburgDiagramActivity::class.java)
             LocationIdentifier.Shenzhen -> Intent(this@WeatherActivity, ShenzhenDiagramActivity::class.java)
             LocationIdentifier.Mobil -> Intent(this@WeatherActivity, MobilDiagramActivity::class.java)
+            LocationIdentifier.Grossenbrode -> Intent(this@WeatherActivity, GrossenbrodeDiagramActivity::class.java)
             else -> Intent(this, MainDiagramActivity::class.java)
         }
     }

@@ -72,7 +72,11 @@ enum class DiagramEnum(val url: String) {
     shenzhen_lastyear("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=2094649277&format=image"),
 
     paderborn20_solarradiation("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=443476029&format=image"),
-    paderborn20_barometer("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=445461471&format=image");
+    paderborn20_barometer("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=445461471&format=image"),
+
+    grossenbrode_7days("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=261843084&format=image"),
+    grossenbrode_rain("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=13034604&format=image"),
+    grossenbrode_solarradiation("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=888246956&format=image");
 
     val filename: String
         get() = "$this.png"

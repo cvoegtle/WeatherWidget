@@ -154,6 +154,26 @@
       </PreferenceCategory>
 
       <PreferenceCategory
+              android:title="@string/station_grossenbrode"
+              android:key="settings_grossenbrode">
+        <CheckBoxPreference
+                android:key="app_show_grossenbrode"
+                android:title="@string/in_app"
+                android:defaultValue="true"
+                />
+        <CheckBoxPreference
+                android:key="widget_show_grossenbrode"
+                android:title="@string/in_widget"
+                android:defaultValue="false"
+                />
+        <CheckBoxPreference
+                android:key="favorite_grossenbrode"
+                android:title="@string/highlight"
+                android:defaultValue="false"
+                />
+      </PreferenceCategory>
+
+      <PreferenceCategory
               android:title="@string/station_shenzhen"
               android:key="settings_shenzhen">
         <CheckBoxPreference
