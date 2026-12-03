@@ -5,8 +5,8 @@ enum class DiagramEnum(val url: String) {
     average7days("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=1780492499&format=image"),
     summerdays("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=1930952138&format=image"),
     summerdays2025("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=1457711726&format=image"),
-    winterdays("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=9566125&format=image"),
-    winterdays2024("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=1688397000&format=image"),
+    winterdays("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=1263621912&format=image"),
+    winterdays2025("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=9566125&format=image"),
     rain("https://wetterimages.appspot.com/weatherstation/image?sheet=1&oid=477091892&format=image"),
     pb_bali_leo("https://wetterimages.appspot.com/weatherstation/image?sheet=2&oid=738029596&format=image"),
 
