@@ -5,7 +5,7 @@ import android.view.MenuItem
 import org.voegtle.weatherwidget.R
 
 class GrossenbrodeDiagramActivity : DiagramActivity() {
-  override val placeHolderId: Int = R.drawable.station_all
+  override val placeHolderId: Int = R.drawable.station_grossenbrode
   override fun getCaption() = getString(R.string.city_grossenbrode_full)
 
   override fun onCreate(savedInstanceState: Bundle?) {
