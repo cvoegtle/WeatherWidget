@@ -77,8 +77,11 @@ abstract class BaseWeatherWidget : GlanceAppWidget() {
                     .padding(top = 4.dp, start = (-4).dp, end = (-4).dp)
             ) {
                 if (locationDataSets.isNotEmpty()) {
-                    Column(modifier = GlanceModifier.fillMaxSize()) {
-                        LazyColumn(GlanceModifier.defaultWeight()) {
+                    Box(
+                        modifier = GlanceModifier.fillMaxSize(),
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
+                        LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
                             items(items = locationDataSets) { dataSet ->
                                 Column(modifier = GlanceModifier.padding(vertical = determineGap())) {
                                     WeatherRow(dataSet, fontSize, context)
@@ -134,34 +137,36 @@ abstract class BaseWeatherWidget : GlanceAppWidget() {
 
     @Composable
     private fun LastUpdateTime() {
-        Row(
-            modifier = GlanceModifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Spacer(GlanceModifier.defaultWeight())
-            Text(
-                text = DateUtil.currentTime,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = 11.sp
-                ),
-                modifier = GlanceModifier.clickable(
-                    onClick = if (isSettingsButtonVisible())
-                        actionStartActivity<WeatherPreferences>()
-                    else
-                        actionStartActivity<WeatherActivity>()
+        Box(modifier = GlanceModifier.padding(end = 2.dp, bottom = 2.dp)) {
+            Row(
+                modifier = GlanceModifier
+                    .background(GlanceTheme.colors.surface)
+                    .cornerRadius(6.dp)
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .clickable(
+                        onClick = if (isSettingsButtonVisible())
+                            actionStartActivity<WeatherPreferences>()
+                        else
+                            actionStartActivity<WeatherActivity>()
+                    ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = DateUtil.currentTime,
+                    style = TextStyle(
+                        color = GlanceTheme.colors.onSurface,
+                        fontSize = 11.sp
+                    )
                 )
-            )
-            if (isSettingsButtonVisible()) {
-                Spacer(GlanceModifier.size(8.dp))
-                Image(
-                    provider = ImageProvider(R.drawable.ic_settings),
-                    contentDescription = "Einstellungen",
-                    modifier = GlanceModifier.size(16.dp).clickable(onClick = actionStartActivity<WeatherPreferences>()),
-                    colorFilter = determineSettingsColor()
-                )
+                if (isSettingsButtonVisible()) {
+                    Spacer(GlanceModifier.size(8.dp))
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_settings),
+                        contentDescription = "Einstellungen",
+                        modifier = GlanceModifier.size(16.dp),
+                        colorFilter = determineSettingsColor()
+                    )
+                }
             }
         }
     }
