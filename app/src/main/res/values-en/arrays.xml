@@ -2,7 +2,7 @@
 <resources>
   <string-array name="orderCriteria">
     <item name="default">Standard (fix)</item>
-    <item name="location">Location</item>
+    <item name="location">Distance</item>
     <item name="temperature">Temperature</item>
     <item name="rain">Rain</item>
     <item name="humidity">Humidity</item>
