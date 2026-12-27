@@ -63,6 +63,10 @@ class WidgetUpdateWorker(appContext: Context, workerParams: WorkerParameters) :
                 updateNotification(response)
             } else {
                 Log.e(WidgetUpdateWorker::class.java.toString(), "Failed to fetch weather data in background")
+                if (runAttemptCount < 1) {
+                    Log.w(WidgetUpdateWorker::class.java.toString(), "Retrying weather data fetch once")
+                    return Result.retry()
+                }
             }
         } catch (th: Throwable) {
             Log.e(WidgetUpdateWorker::class.java.toString(), "Failed to update widget in background", th)
@@ -76,9 +80,10 @@ class WidgetUpdateWorker(appContext: Context, workerParams: WorkerParameters) :
         weatherDataCache.write(response)
     }
 
-    private fun updateWatch(response: FetchAllResponse) {
+    private suspend fun updateWatch(response: FetchAllResponse) {
         if (response.valid) {
-            watchDataPusher.sendWeatherData(response.weatherMap)
+            val urgent = inputData.getBoolean(WatchDataPusher.KEY_URGENT_WATCH_PUSH, false)
+            watchDataPusher.sendWeatherData(response.weatherMap, urgent = urgent)
         }
     }
 

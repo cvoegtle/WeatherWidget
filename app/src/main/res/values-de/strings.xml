@@ -95,7 +95,7 @@
   <string name="message_permission_required">Die Schreibrechte sind notwendig, um das Diagramm an andere Anwendungen weiterzugeben.</string>
   <string name="message_location_permission_required">Sortierung wird zurückgesetzt auf standard (fest)</string>
   <string name="background_location_title">Standort im Hintergrund</string>
-  <string name="background_location_explanation">Damit das Widget die Messstationen auch ohne Öffnen der App nach Entfernung sortieren kann, wird die Standortberechtigung „Immer zulassen“ benötigt.</string>
+  <string name="background_location_explanation">Falls Du möchtest, dass die Stationen im Widget stets korrekt nach Entfernung sortiert werden, dann „Immer zulassen“ sonst reicht auch "bei Benutzung der App".</string>
   <string name="background_location_allow">Einstellungen</string>
   <string name="background_location_later">Später</string>
   <string name="station_shenzhen">Wetterstation in Shenzhen</string>

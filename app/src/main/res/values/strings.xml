@@ -126,7 +126,7 @@
   <string name="action_summer_days2025">Sommertage 2025</string>
   <string name="message_location_permission_required">Sortierung wird zurückgesetzt auf standard (fest)</string>
   <string name="background_location_title">Standort im Hintergrund</string>
-  <string name="background_location_explanation">Damit das Widget die Messstationen auch ohne Öffnen der App nach Entfernung sortieren kann, wird die Standortberechtigung „Immer zulassen“ benötigt.</string>
+  <string name="background_location_explanation">Falls Du möchtest, dass die Stationen im Widget stets nach Entfernung sortiert angezeigt werden, dann „Immer zulassen“ sonst reicht auch "bei Benutzung der App".</string>
   <string name="background_location_allow">Einstellungen</string>
   <string name="background_location_later">Später</string>
   <string name="action_show_location">Vermutete Position</string>

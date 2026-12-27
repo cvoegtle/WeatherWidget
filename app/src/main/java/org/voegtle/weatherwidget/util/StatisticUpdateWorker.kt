@@ -2,6 +2,8 @@ package org.voegtle.weatherwidget.util
 
 import android.content.Context
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.voegtle.weatherwidget.data.Statistics
 import org.voegtle.weatherwidget.cache.State
 import org.voegtle.weatherwidget.cache.StateCache
@@ -18,22 +20,25 @@ class StatisticUpdateWorker(appContext: Context, workerParams: WorkerParameters)
     val weatherDataCache = WeatherDataCache(appContext)
     val watchDataPusher: WatchDataPusher = WatchDataPusher(applicationContext, configuration)
 
-    override fun doWork(): Result {
+    override suspend fun doWork(): Result {
         val updateCandidates = configuration.locations.map { it.key }.toList()
         val outdatedLocations = lookupOutdatedLocations(updateCandidates)
 
         if (outdatedLocations.isNotEmpty()) {
-            val statistics = weatherDataFetcher.fetchStatisticsFromUrl(outdatedLocations)
+            val statistics = withContext(Dispatchers.IO) {
+                weatherDataFetcher.fetchStatisticsFromUrl(outdatedLocations)
+            }
             updateStateCache(statistics)
             updateWatch()
         }
         return Result.success()
     }
 
-    private fun updateWatch() {
+    private suspend fun updateWatch() {
         val weatherData = weatherDataCache.read()
         if (weatherData != null && weatherData.valid) {
-            watchDataPusher.sendWeatherData(weatherData.weatherMap)
+            val urgent = inputData.getBoolean(WatchDataPusher.KEY_URGENT_WATCH_PUSH, false)
+            watchDataPusher.sendWeatherData(weatherData.weatherMap, urgent = urgent)
         }
     }
 

@@ -2,6 +2,8 @@ package org.voegtle.weatherwidget.util
 
 import android.content.Context
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.voegtle.weatherwidget.cache.WeatherDataCache
 import org.voegtle.weatherwidget.watch.WatchDataPusher
 
@@ -13,8 +15,8 @@ class WeatherDataUpdateWorker(appContext: Context, workerParams: WorkerParameter
   val weatherDataCache = WeatherDataCache(appContext)
   val watchDataPusher: WatchDataPusher = WatchDataPusher(applicationContext, configuration)
 
-    override fun doWork(): Result {
-    val weatherData = fetchWeatherData()
+  override suspend fun doWork(): Result {
+    val weatherData = withContext(Dispatchers.IO) { fetchWeatherData() }
     updateCache(weatherData)
     updateWatch(weatherData)
     return Result.success()
@@ -24,9 +26,9 @@ class WeatherDataUpdateWorker(appContext: Context, workerParams: WorkerParameter
     weatherDataCache.write(weatherData)
   }
 
-  private fun updateWatch(weatherData: FetchAllResponse) {
+  private suspend fun updateWatch(weatherData: FetchAllResponse) {
     if (weatherData.valid) {
-      watchDataPusher.sendWeatherData(weatherData.weatherMap)
+      watchDataPusher.sendWeatherData(weatherData.weatherMap, urgent = true)
     }
   }
 

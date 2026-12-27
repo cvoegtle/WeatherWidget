@@ -17,6 +17,7 @@ import org.voegtle.weatherwidget.data.StatisticsSet
 import org.voegtle.weatherwidget.data.WeatherData
 import org.voegtle.weatherwidget.util.DataFormatter
 import org.voegtle.wetterwolkewatch.R
+import org.voegtle.wetterwolkewatch.io.AppMessenger
 import org.voegtle.wetterwolkewatch.io.WatchDataStore
 import org.voegtle.wetterwolkewatch.presentation.WeatherWatchActivity
 import kotlin.math.max
@@ -52,7 +53,13 @@ class WeatherComplicationService : SuspendingComplicationDataSourceService() {
     }
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData {
-        val locationDataSet = WatchDataStore(this).readLocationDataSets().firstOrNull()
+        val dataStore = WatchDataStore(this)
+        val locationDataSet = dataStore.readLocationDataSets().firstOrNull()
+        if (dataStore.shouldRequestRefresh(hasData = locationDataSet != null)) {
+            if (AppMessenger(this).requestDataUpdate(includeStatistics = false)) {
+                dataStore.markRefreshRequested()
+            }
+        }
         return createComplicationData(request.complicationType, locationDataSet)
     }
 

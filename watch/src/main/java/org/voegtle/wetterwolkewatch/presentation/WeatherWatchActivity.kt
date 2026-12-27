@@ -47,7 +47,6 @@ class WeatherWatchActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestUpdatedData()
         locationDataSetList = WatchDataStore(this).readLocationDataSets()
 
         setContent {
@@ -85,7 +84,9 @@ class WeatherWatchActivity : ComponentActivity() {
 
     private fun requestUpdatedData() {
         lifecycleScope.launch {
-            AppMessenger(this@WeatherWatchActivity).requestDataUpdate()
+            if (AppMessenger(this@WeatherWatchActivity).requestDataUpdate(includeStatistics = true)) {
+                WatchDataStore(this@WeatherWatchActivity).markRefreshRequested()
+            }
         }
     }
 

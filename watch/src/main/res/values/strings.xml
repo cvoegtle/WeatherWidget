@@ -4,12 +4,10 @@
     This string is used for square devices and overridden by hello_world in
     values-round/strings.xml for round devices.
     -->
-  <string name="tile_label">Erste Wetterstation</string>
   <string name="complication_label">Wetter Wolke: Temperatur</string>
   <string name="waiting_for_data">Warte auf Daten...</string>
   <string name="install_wetterwolke">Wetterwolke muss auf dem Telefon installiert sein.</string>
   <string name="rain_label">"Regen: "</string>
-  <string name="update">neu</string>
   <string name="today">Heute</string>
   <string name="solar_max">S max:</string>
   <string name="total_solar">∑ Sonne:</string>
