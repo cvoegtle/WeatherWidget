@@ -94,6 +94,10 @@
   <string name="action_share">Teilen</string>
   <string name="message_permission_required">Die Schreibrechte sind notwendig, um das Diagramm an andere Anwendungen weiterzugeben.</string>
   <string name="message_location_permission_required">Sortierung wird zurückgesetzt auf standard (fest)</string>
+  <string name="background_location_title">Standort im Hintergrund</string>
+  <string name="background_location_explanation">Damit das Widget die Messstationen auch ohne Öffnen der App nach Entfernung sortieren kann, wird die Standortberechtigung „Immer zulassen“ benötigt.</string>
+  <string name="background_location_allow">Einstellungen</string>
+  <string name="background_location_later">Später</string>
   <string name="station_shenzhen">Wetterstation in Shenzhen</string>
   <string name="station_grossenbrode">Wetterstation in Großenbrode</string>
   <string name="action_summer_days2025">Sommertage 2025</string>

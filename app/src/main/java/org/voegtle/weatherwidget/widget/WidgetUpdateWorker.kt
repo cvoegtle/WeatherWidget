@@ -4,12 +4,19 @@ import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.voegtle.weatherwidget.cache.WeatherDataCache
 import org.voegtle.weatherwidget.data.LocationDataSet
 import org.voegtle.weatherwidget.location.LocationDataSetFactory
+import org.voegtle.weatherwidget.location.LocationOrderStore
 import org.voegtle.weatherwidget.location.LocationSorter
+import org.voegtle.weatherwidget.location.UserLocationUpdater
 import org.voegtle.weatherwidget.notification.NotificationSystemManager
 import org.voegtle.weatherwidget.preferences.ApplicationPreferences
+import org.voegtle.weatherwidget.preferences.OrderCriteria
 import org.voegtle.weatherwidget.preferences.WeatherPreferencesReader
 import org.voegtle.weatherwidget.util.ContextUtil
 import org.voegtle.weatherwidget.util.FetchAllResponse
@@ -22,7 +29,9 @@ class WidgetUpdateWorker(appContext: Context, workerParams: WorkerParameters) :
     private val configuration: ApplicationPreferences
     private val weatherDataFetcher = WeatherDataFetcher(ContextUtil.getBuildNumber(appContext))
     private val locationDataSetFactory = LocationDataSetFactory(applicationContext)
+    private val locationOrderStore = LocationOrderStore(applicationContext)
     private val locationSorter = LocationSorter(applicationContext)
+    private val userLocationUpdater = UserLocationUpdater(applicationContext)
     private val weatherDataCache = WeatherDataCache(applicationContext)
     private val watchDataPusher: WatchDataPusher
 
@@ -35,7 +44,16 @@ class WidgetUpdateWorker(appContext: Context, workerParams: WorkerParameters) :
 
     override suspend fun doWork(): Result {
         try {
-            val response = fetchWeatherDataFromServer()
+            val response = coroutineScope {
+                val locationUpdateJob = if (locationOrderStore.readOrderCriteria() == OrderCriteria.location) {
+                    async { userLocationUpdater.updateLocationAndAwait() }
+                } else {
+                    null
+                }
+                val weatherResponse = withContext(Dispatchers.IO) { fetchWeatherDataFromServer() }
+                locationUpdateJob?.await()
+                weatherResponse
+            }
             if (response.valid) {
                 updatedCache(response)
                 updateWatch(response)

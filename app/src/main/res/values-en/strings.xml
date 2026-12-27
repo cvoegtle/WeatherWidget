@@ -98,6 +98,10 @@
   <string name="action_compare_md_with_pb_fr">Magdeburg - Paderborn - Freiburg</string>
   <string name="app_name_weatherdetails">Weather details</string>
   <string name="message_location_permission_required">Ordering reset to standard (fix)</string>
+  <string name="background_location_title">Background location</string>
+  <string name="background_location_explanation">To keep the widget sorted by distance without opening the app, please grant location access "Allow all the time".</string>
+  <string name="background_location_allow">Settings</string>
+  <string name="background_location_later">Later</string>
   <string name="action_show_location">Assumed location</string>
   <string name="channel_name">Wetter Wolke</string>
   <string name="channel_description">Weather information on the lock screen</string>

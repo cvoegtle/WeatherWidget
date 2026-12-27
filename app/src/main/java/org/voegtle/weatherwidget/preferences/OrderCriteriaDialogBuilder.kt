@@ -19,8 +19,7 @@ object OrderCriteriaDialogBuilder {
         val orderCriteria = OrderCriteria.byIndex(which)
         store(orderCriteria)
 
-        activity.requestPermissions()
-        activity.updateAll(true)
+        activity.onOrderCriteriaChanged(orderCriteria)
 
         dialog.cancel()
       }

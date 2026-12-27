@@ -11,6 +11,7 @@ class LocationOrderStore(context: Context) {
   private val ORDER_CRITERIA = "ORDER_CRITERIA"
   private val LATITUDE = "LATITUDE"
   private val LONGITUDE = "LONGITUDE"
+  private val BACKGROUND_LOCATION_PROMPT_DISMISSED = "BACKGROUND_LOCATION_PROMPT_DISMISSED"
 
   private val locationStore = context.getSharedPreferences(LOCATION_STORE, Context.MODE_PRIVATE)
 
@@ -38,5 +39,15 @@ class LocationOrderStore(context: Context) {
   fun readPosition(): Position {
     return Position(latitude = locationStore.getFloat(LATITUDE, 51.7238851F),
         longitude = locationStore.getFloat(LONGITUDE, 8.7589337F))
+  }
+
+  fun isBackgroundLocationPromptDismissed(): Boolean {
+    return locationStore.getBoolean(BACKGROUND_LOCATION_PROMPT_DISMISSED, false)
+  }
+
+  fun setBackgroundLocationPromptDismissed(dismissed: Boolean) {
+    locationStore.edit {
+      putBoolean(BACKGROUND_LOCATION_PROMPT_DISMISSED, dismissed)
+    }
   }
 }

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.preference.PreferenceManager
 import android.util.Log
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -74,17 +75,18 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
     private var weatherDataCache: WeatherDataCache? = null
     private var locationDataSetFactory: LocationDataSetFactory? = null
     private var locationSorter: LocationSorter? = null
+    private var backgroundLocationDialog: AlertDialog? = null
     val locationDataSets = MutableStateFlow<List<LocationDataSet>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
+        locationOrderStore = LocationOrderStore(this.applicationContext)
+        userLocationUpdater = UserLocationUpdater(this.applicationContext)
         readConfiguration()
         registerConfigurationChangeListener()
 
-        locationOrderStore = LocationOrderStore(this.applicationContext)
-        userLocationUpdater = UserLocationUpdater(this)
         stateCache = StateCache(this)
         weatherDataCache = WeatherDataCache(this)
         locationDataSetFactory = LocationDataSetFactory(this)
@@ -156,12 +158,13 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
         }
     }
 
+    private fun hasForegroundLocationPermission(): Boolean = userLocationUpdater!!.hasForegroundLocationPermission()
+
     fun requestPermissions() {
         val missingPermissions = ArrayList<String>()
-        val locationOrderStore = LocationOrderStore(applicationContext)
-        val orderCriteria = locationOrderStore.readOrderCriteria()
-        if (orderCriteria == OrderCriteria.location) {
-            checkForPermissionsToRequest(Manifest.permission.ACCESS_FINE_LOCATION)?.let { missingPermissions.add(it) }
+        val orderCriteria = locationOrderStore!!.readOrderCriteria()
+        if (orderCriteria == OrderCriteria.location && !hasForegroundLocationPermission()) {
+            missingPermissions.add(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
 
         if (NotificationSettings(this).isEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -169,8 +172,44 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
         }
 
         if (missingPermissions.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), 0)
+            ActivityCompat.requestPermissions(this, missingPermissions.toTypedArray(), REQUEST_CODE_PERMISSIONS)
+        } else if (orderCriteria == OrderCriteria.location) {
+            requestBackgroundLocationPermissionIfNeeded()
         }
+    }
+
+    private fun requestBackgroundLocationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return
+        }
+        if (!hasForegroundLocationPermission()) {
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        if (locationOrderStore!!.isBackgroundLocationPromptDismissed()) {
+            return
+        }
+        if (backgroundLocationDialog?.isShowing == true || isFinishing || isDestroyed) {
+            return
+        }
+
+        backgroundLocationDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.background_location_title)
+            .setMessage(R.string.background_location_explanation)
+            .setPositiveButton(R.string.background_location_allow) { _, _ ->
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+                    REQUEST_CODE_BACKGROUND_LOCATION
+                )
+            }
+            .setNegativeButton(R.string.background_location_later) { _, _ ->
+                locationOrderStore!!.setBackgroundLocationPromptDismissed(true)
+            }
+            .create()
+        backgroundLocationDialog?.show()
     }
 
     private fun checkForPermissionsToRequest(permission: String): String? {
@@ -180,13 +219,30 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
 
     override fun onRequestPermissionsResult(requestId: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestId, permissions, grantResults)
-        for ((index, permission) in permissions.withIndex()) {
-            val userGrantResponse = grantResults[index]
-            if (permission == Manifest.permission.ACCESS_FINE_LOCATION && userGrantResponse != PackageManager.PERMISSION_GRANTED) {
-                rollbackLocationOrdering()
+        when (requestId) {
+            REQUEST_CODE_PERMISSIONS -> {
+                val requestedLocation = permissions.contains(Manifest.permission.ACCESS_COARSE_LOCATION)
+                if (requestedLocation) {
+                    if (!hasForegroundLocationPermission()) {
+                        rollbackLocationOrdering()
+                    } else if (locationOrderStore!!.readOrderCriteria() == OrderCriteria.location) {
+                        refreshUserLocation()
+                        requestBackgroundLocationPermissionIfNeeded()
+                    }
+                }
+                for ((index, permission) in permissions.withIndex()) {
+                    val userGrantResponse = grantResults[index]
+                    if (permission == Manifest.permission.POST_NOTIFICATIONS && userGrantResponse != PackageManager.PERMISSION_GRANTED) {
+                        disableNotifications()
+                    }
+                }
             }
-            if (permission == Manifest.permission.POST_NOTIFICATIONS && userGrantResponse != PackageManager.PERMISSION_GRANTED) {
-                disableNotifications()
+            REQUEST_CODE_BACKGROUND_LOCATION -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    locationOrderStore!!.setBackgroundLocationPromptDismissed(true)
+                }
             }
         }
     }
@@ -221,8 +277,28 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
         updateAll(false)
     }
 
+    private fun refreshUserLocation() {
+        if (locationOrderStore!!.readOrderCriteria() == OrderCriteria.location) {
+            lifecycleScope.launch {
+                if (userLocationUpdater!!.updateLocationAndAwait()) {
+                    updateActivity(false)
+                }
+            }
+        }
+    }
+
+    fun onOrderCriteriaChanged(orderCriteria: OrderCriteria) {
+        if (orderCriteria == OrderCriteria.location) {
+            locationOrderStore!!.setBackgroundLocationPromptDismissed(false)
+        }
+        requestPermissions()
+        updateActivity(false)
+        refreshUserLocation()
+        updateAll(true)
+    }
+
     fun updateWeather(onWorkFinished: (() -> Unit)) {
-        userLocationUpdater!!.updateLocation()
+        refreshUserLocation()
 
         val weatherDataUpdateRequest = OneTimeWorkRequestBuilder<WeatherDataUpdateWorker>().addTag(WeatherDataUpdateWorker.WEATHER_DATA).build()
         val workManager = WorkManager.getInstance(applicationContext)
@@ -361,5 +437,10 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
             "https://docs.google.com/spreadsheets/d/1ahkm9SDTqjYcsLgKIH5yjmqlAh6dKxgfIrZA5Dt9L3o/edit?usp=sharing".toUri()
         )
         startActivity(browserIntent)
+    }
+
+    companion object {
+        private const val REQUEST_CODE_PERMISSIONS = 0
+        private const val REQUEST_CODE_BACKGROUND_LOCATION = 1
     }
 }
