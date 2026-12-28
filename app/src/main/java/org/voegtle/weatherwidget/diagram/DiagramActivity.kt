@@ -4,10 +4,6 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -16,14 +12,8 @@ import android.util.Log
 import android.view.MenuItem
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -41,26 +31,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import androidx.core.graphics.createBitmap
 import kotlinx.coroutines.launch
 import org.voegtle.weatherwidget.R
 import org.voegtle.weatherwidget.preferences.WeatherPreferencesReader
 import org.voegtle.weatherwidget.ui.theme.WeatherWidgetTheme
 import org.voegtle.weatherwidget.util.UserFeedback
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.OutputStream
 import java.util.Date
 
 
@@ -68,6 +51,7 @@ abstract class DiagramActivity : AppCompatActivity() {
     protected var diagramIdList = ArrayList<DiagramEnum>()
     private val selectedPage = mutableIntStateOf(0)
     private val diagramUpdateState = mutableStateMapOf<DiagramEnum, Int>()
+    private val activeWebViews = mutableMapOf<DiagramEnum, InteractiveChartWebView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,10 +60,15 @@ abstract class DiagramActivity : AppCompatActivity() {
         selectedPage.intValue = diagramCache.readCurrentDiagram(this.javaClass.name)
 
         setContent {
-            WeatherWidgetTheme (appTheme = configuration.appTheme){
+            WeatherWidgetTheme(appTheme = configuration.appTheme) {
                 DiagramScreen()
             }
         }
+    }
+
+    override fun onDestroy() {
+        activeWebViews.clear()
+        super.onDestroy()
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -100,10 +89,11 @@ abstract class DiagramActivity : AppCompatActivity() {
             }
         }
 
-
         Scaffold(
             topBar = {
-                DiagramTopBar(getCaption(), getMenu(),
+                DiagramTopBar(
+                    getCaption(),
+                    getMenu(),
                     onBack = { onBackPressedDispatcher.onBackPressed() },
                     onRefresh = {
                         val currentDiagram = diagramIdList[pagerState.currentPage]
@@ -112,7 +102,8 @@ abstract class DiagramActivity : AppCompatActivity() {
                             updateDiagram(currentDiagram, true)
                         }
                     },
-                    onShare = { shareCurrentImage(pagerState.currentPage) })
+                    onShare = { shareCurrentImage(pagerState.currentPage) }
+                )
             }
         ) { innerPadding ->
             HorizontalPager(
@@ -142,10 +133,19 @@ abstract class DiagramActivity : AppCompatActivity() {
             }
         }
 
-        if (diagram != null && !diagram!!.isOld()) {
-            ZoomableImage(
-                bitmap = drawableToBitmap(diagram!!.image).asImageBitmap(),
-                contentDescription = diagramId.toString(),
+        val currentDiagram = diagram
+        if (currentDiagram != null && !currentDiagram.isOld()) {
+            InteractiveChart(
+                diagramId = diagramId,
+                html = currentDiagram.html,
+                updateCount = updateCount,
+                placeHolderId = placeHolderId,
+                onWebViewReady = { webView ->
+                    activeWebViews[diagramId] = webView
+                },
+                onWebViewReleased = {
+                    activeWebViews.remove(diagramId)
+                }
             )
         } else {
             Image(
@@ -156,75 +156,6 @@ abstract class DiagramActivity : AppCompatActivity() {
             )
         }
     }
-
-    @OptIn(ExperimentalFoundationApi::class)
-    @Composable
-    fun ZoomableImage(
-        bitmap: androidx.compose.ui.graphics.ImageBitmap,
-        contentDescription: String,
-        modifier: Modifier = Modifier,
-    ) {
-        val scope = rememberCoroutineScope()
-
-        val scale = remember { Animatable(1f) }
-        val offset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
-
-        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-            val transformableState = rememberTransformableState { zoomChange, offsetChange, _ ->
-                scope.launch {
-                    scale.snapTo((scale.value * zoomChange).coerceIn(1f, 3f))
-
-                    if (scale.value > 1f) {
-                        val maxOffsetX = (constraints.maxWidth * (scale.value - 1)) / 2f
-                        val maxOffsetY = (constraints.maxHeight * (scale.value - 1)) / 2f
-                        val newOffset = offset.value + offsetChange
-                        offset.snapTo(
-                            Offset(
-                                x = newOffset.x.coerceIn(-maxOffsetX, maxOffsetX),
-                                y = newOffset.y.coerceIn(-maxOffsetY, maxOffsetY)
-                            )
-                        )
-                    } else {
-                        offset.snapTo(Offset.Zero)
-                    }
-                }
-            }
-
-            Image(
-                bitmap = bitmap,
-                contentDescription = contentDescription,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onDoubleTap = {
-                                scope.launch {
-                                    if (scale.value > 1f) {
-                                        scale.animateTo(1f)
-                                        offset.animateTo(Offset.Zero)
-                                    } else {
-                                        scale.animateTo(2f)
-                                    }
-                                }
-                            }
-
-                        )
-                    }
-                    .graphicsLayer(
-                        scaleX = scale.value,
-                        scaleY = scale.value,
-                        translationX = offset.value.x,
-                        translationY = offset.value.y
-                    )
-                    .transformable(
-                        state = transformableState,
-                        canPan = { scale.value > 1f }
-                    ),
-                contentScale = ContentScale.Fit,
-            )
-        }
-    }
-
 
     private suspend fun updateDiagram(diagramId: DiagramEnum, force: Boolean) {
         val diagramManager = DiagramManager(this)
@@ -243,7 +174,6 @@ abstract class DiagramActivity : AppCompatActivity() {
     }
 
     protected open fun getCaption() = getString(R.string.action_diagrams)
-
 
     override fun onPause() {
         super.onPause()
@@ -275,18 +205,45 @@ abstract class DiagramActivity : AppCompatActivity() {
     }
 
     protected fun shareCurrentImage(diagramIndex: Int) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            shareImage(diagramIndex)
-        } else {
-            shareImageLegacy(diagramIndex)
+        if (diagramIndex !in diagramIdList.indices) {
+            UserFeedback(this).showMessage(R.string.message_diagram_update_failed)
+            return
+        }
+        val diagramEnum = diagramIdList[diagramIndex]
+        val webView = activeWebViews[diagramEnum]
+        if (webView == null) {
+            UserFeedback(this).showMessage(R.string.message_diagram_update_failed)
+            return
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val permissionCheck = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+                requestStoragePermission(diagramIndex)
+                return
+            }
+        }
+
+        webView.exportHighResPng { pngBytes ->
+            if (pngBytes == null) {
+                UserFeedback(this).showMessage(R.string.message_diagram_update_failed)
+                return@exportHighResPng
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                shareImage(pngBytes)
+            } else {
+                shareImageLegacy(diagramIndex, pngBytes)
+            }
         }
     }
 
-    private fun shareImage(diagramIndex: Int) {
+    private fun shareImage(pngBytes: ByteArray) {
         val mimeType = "image/png"
 
         val values = ContentValues()
-
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, "Wetter Diagramm")
         values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
         values.put(
@@ -295,45 +252,34 @@ abstract class DiagramActivity : AppCompatActivity() {
         )
 
         val uri = contentResolver.insert(MediaStore.Files.getContentUri("external"), values)
-        val outputStream = contentResolver.openOutputStream(uri!!)
+        if (uri == null) {
+            UserFeedback(this).showMessage(R.string.message_diagram_update_failed)
+            return
+        }
 
-        outputStream?.let {
-            try {
-                writeImageToStream(diagramIndex, it)
-            } finally {
-                it.close()
-            }
+        contentResolver.openOutputStream(uri)?.use { out ->
+            out.write(pngBytes)
         }
 
         val share = Intent(Intent.ACTION_SEND)
         share.type = mimeType
         share.putExtra(Intent.EXTRA_STREAM, uri)
         startActivity(Intent.createChooser(share, "Wetterwolke Diagramm"))
-
     }
 
-    private fun shareImageLegacy(diagramIndex: Int): Boolean {
-        val permissionCheck = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-        )
-        if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-            requestStoragePermission(diagramIndex)
-            return true
-        }
-
+    private fun shareImageLegacy(diagramIndex: Int, pngBytes: ByteArray): Boolean {
         ensureWetterWolkeDirectory()
-
         clearImages()
 
-        val file = writeImageToFile(diagramIndex)
+        val file = writeImageBytesToFile(diagramIndex, pngBytes)
         file?.let {
             val share = Intent(Intent.ACTION_SEND)
             share.type = "image/png"
             val imageUri = FileProvider.getUriForFile(
                 this,
                 this.applicationContext.packageName
-                        + ".org.voegtle.weatherwidget.diagram.DiagramProvider", it
+                    + ".org.voegtle.weatherwidget.diagram.DiagramProvider",
+                it
             )
             share.putExtra(Intent.EXTRA_STREAM, imageUri)
             startActivity(Intent.createChooser(share, getString(R.string.action_share)))
@@ -349,8 +295,10 @@ abstract class DiagramActivity : AppCompatActivity() {
     }
 
     private val wetterWolkeDirectory: File
-        get() = File(this.applicationContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-            .toString() + File.separator + "WetterWolke")
+        get() = File(
+            this.applicationContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                .toString() + File.separator + "WetterWolke"
+        )
 
     private fun clearImages() {
         val wetterWolkeDir = wetterWolkeDirectory
@@ -359,53 +307,20 @@ abstract class DiagramActivity : AppCompatActivity() {
         }
     }
 
-    private fun writeImageToFile(diagramIndex: Int): File? {
+    private fun writeImageBytesToFile(diagramIndex: Int, pngBytes: ByteArray): File? {
         val diagramEnum = diagramIdList[diagramIndex]
-        val diagramCache = DiagramCache(this)
-        val diagram = diagramCache.read(diagramEnum)
-        if (diagram != null) {
-            val image = drawableToBitmap(diagram.image)
-            val baos = ByteArrayOutputStream()
-            image.compress(Bitmap.CompressFormat.PNG, 100, baos)
-            val filename: String =
-                "$wetterWolkeDirectory${File.separator}${Date().time}-${diagramEnum.filename}"
-            val f = File(filename)
-            try {
-                f.createNewFile()
-                FileOutputStream(f).use {
-                    it.write(baos.toByteArray())
-                }
-            } catch (e: IOException) {
-                Log.e(DiagramActivity::class.java.toString(), "failed to write image", e)
-                return null
+        val filename = "$wetterWolkeDirectory${File.separator}${Date().time}-${diagramEnum.filename}"
+        val file = File(filename)
+        return try {
+            file.createNewFile()
+            FileOutputStream(file).use {
+                it.write(pngBytes)
             }
-            return f
+            file
+        } catch (e: IOException) {
+            Log.e(DiagramActivity::class.java.toString(), "failed to write image", e)
+            null
         }
-        return null
-    }
-
-    private fun writeImageToStream(diagramIndex: Int, out: OutputStream) {
-        val diagramEnum = diagramIdList[diagramIndex]
-        val diagramCache = DiagramCache(this)
-        val diagram = diagramCache.read(diagramEnum)
-        if (diagram != null) {
-            val image = drawableToBitmap(diagram.image)
-            val baos = ByteArrayOutputStream()
-            image.compress(Bitmap.CompressFormat.PNG, 100, baos)
-            out.write(baos.toByteArray())
-        }
-    }
-
-    private fun drawableToBitmap(drawable: Drawable): Bitmap {
-        if (drawable is BitmapDrawable) {
-            return drawable.bitmap
-        }
-
-        val bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, canvas.width, canvas.height)
-        drawable.draw(canvas)
-        return bitmap
     }
 
     private fun requestStoragePermission(diagramId: Int) {
@@ -416,16 +331,13 @@ abstract class DiagramActivity : AppCompatActivity() {
         )
     }
 
-
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<String>,
         grantResults: IntArray
     ) {
-        // Changed diagramId to requestCode to match super signature
         if (grantResults.isNotEmpty()) {
             if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                // Assuming requestCode here is the diagramIndex we passed to requestStoragePermission
                 shareCurrentImage(requestCode)
             } else {
                 UserFeedback(this).showMessage(R.string.message_permission_required, true)
@@ -436,5 +348,4 @@ abstract class DiagramActivity : AppCompatActivity() {
 
     protected abstract fun onCustomItemSelected(item: MenuItem): Boolean
     protected abstract val placeHolderId: Int
-
 }
