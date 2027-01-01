@@ -145,6 +145,10 @@
   <string name="app_theme">Color theme</string>
   <string name="app_theme_summary">Color theme of Wetter Wolke</string>
   <string name="action_daily_max">Daily maximum temperature</string>
+  <string name="action_map">Map</string>
+  <string name="map_close">Close</string>
+  <string name="data_timestamp">Data as of</string>
+  <string name="user_location">My location</string>
 
 
 </resources>

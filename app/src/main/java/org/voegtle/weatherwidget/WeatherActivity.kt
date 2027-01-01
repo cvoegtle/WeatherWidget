@@ -46,6 +46,7 @@ import org.voegtle.weatherwidget.location.LocationDataSetFactory
 import org.voegtle.weatherwidget.location.LocationOrderStore
 import org.voegtle.weatherwidget.location.LocationSorter
 import org.voegtle.weatherwidget.location.UserLocationUpdater
+import org.voegtle.weatherwidget.map.StationMapActivity
 import org.voegtle.weatherwidget.notification.NotificationSystemManager
 import org.voegtle.weatherwidget.preferences.ApplicationPreferences
 import org.voegtle.weatherwidget.preferences.NotificationSettings
@@ -111,6 +112,7 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
                     WeatherTopAppBar(
                         onReloadClicked = (::onReloadClicked),
                         onDiagramClicked = (::onDiagramClicked),
+                        onMapClicked = (::onMapClicked),
                         onReorderClicked = (::onReorderClicked),
                         onPreferencesClicked = (::onPreferencesClicked)
                     )
@@ -396,6 +398,11 @@ class WeatherActivity : AppCompatActivity(), SharedPreferences.OnSharedPreferenc
     private fun onForecastClicked(forecastUrl: Uri) {
         val browserIntent = Intent(Intent.ACTION_VIEW, forecastUrl)
         startActivity(browserIntent)
+    }
+
+    private fun onMapClicked() {
+        val intent = Intent(this, StationMapActivity::class.java)
+        startActivity(intent)
     }
 
     private fun onPreferencesClicked() {

@@ -171,5 +171,9 @@
   <string name="app_theme">Farbschema</string>
   <string name="app_theme_summary">Farbschema der Wetterwolke festlegen</string>
   <string name="action_daily_max">Tageshöchstemperaturen</string>
+  <string name="action_map">Karte</string>
+  <string name="map_close">Schließen</string>
+  <string name="data_timestamp">Datenstand</string>
+  <string name="user_location">Mein Standort</string>
 
 </resources>
