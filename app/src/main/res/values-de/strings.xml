@@ -97,7 +97,7 @@
   <string name="background_location_title">Standort im Hintergrund</string>
   <string name="background_location_explanation">Falls Du möchtest, dass die Stationen im Widget stets korrekt nach Entfernung sortiert werden, dann „Immer zulassen“ sonst reicht auch "bei Benutzung der App".</string>
   <string name="background_location_allow">Einstellungen</string>
-  <string name="background_location_later">Später</string>
+  <string name="background_location_later">Nein danke</string>
   <string name="station_shenzhen">Wetterstation in Shenzhen</string>
   <string name="station_grossenbrode">Wetterstation in Großenbrode</string>
   <string name="action_summer_days2025">Sommertage 2025</string>
